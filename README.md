@@ -1,4 +1,14 @@
-# C# + MySQL Boot Camp: Weeks 1 to 3
+# C# + MySQL Boot Camp: Weeks 1 to 4
+
+## Week 4 at a glance
+| Folder or file | Contents |
+|---|---|
+| `Week4/Day1` to `Day5` | Lesson PDF and C# program for Days 16 to 20 |
+| `QuestHub/Stage4` | The game saved in MySQL, plus a REST API and tests |
+| `QuestHub/Stage4/README.md` | Setup, layout, database, chosen rules |
+| `QuestHub/Stage4/CAPSTONE.md` | Demonstration script |
+
+Run `./setup.ps1` in `QuestHub/Stage4` once, with Docker Desktop running. Lessons 1, 2 and 4 need it too.
 
 ## Week 3 at a glance
 | Folder or file | Contents |

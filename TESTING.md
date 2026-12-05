@@ -60,6 +60,23 @@ Run `dotnet test QuestHub/Stage3.Tests` first and note the result here:
 | 9 | Solve more than 3 Ruins riddles in a day | No more rewards until the next day | |
 | 10 | Full journey to victory | Report offered at the end | |
 
+## Stage 4
+Run `dotnet test QuestHub/Stage4/QuestHub.slnx` first and note the result here:
+
+| # | Scenario | Expected | Result |
+|---|---|---|---|
+| 1 | Setup on a fresh database | setup.ps1 finishes and applies 2 migrations | |
+| 2 | Create a player, quit, run again with the same name | Welcome back, same values | |
+| 3 | Buy items, restart | Coins and quantities unchanged | |
+| 4 | Complete a quest, restart | Still Completed, same completion date | |
+| 5 | Fight an enemy, open Adventure Analytics after a restart | The battle is listed | |
+| 6 | Stop MySQL, start the game | Clear message, no crash | |
+| 7 | Equip a Treasure Shield and fight | First attack absorbed, shield gone | |
+| 8 | API: create, get, inventory, quests, history, analytics | 201 then 200 | |
+| 9 | API: quantity 0 / unknown player / claim Q4 early | 400 / 404 / 409 | |
+| 10 | sql scripts 01 to 04 | Results match the comments | |
+| 11 | dotnet test QuestHub.slnx | 47 unit and 20 integration tests pass | |
+
 ## Debugging demonstration
 1. Set a breakpoint in `Buy` (Stage 1) with F9 and press F5.
 2. Buy 2 Food and step with F10.

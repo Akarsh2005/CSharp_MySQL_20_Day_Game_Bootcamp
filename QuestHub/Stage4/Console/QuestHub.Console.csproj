@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>QuestHub</RootNamespace>
+    <UserSecretsId>questhub-stage4-local</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/QuestHub.Core.csproj" />
+    <ProjectReference Include="../Data/QuestHub.Data.csproj" />
+  </ItemGroup>
+</Project>

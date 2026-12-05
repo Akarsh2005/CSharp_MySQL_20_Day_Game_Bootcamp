@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/Api/">
+    <Project Path="Api/QuestHub.Api.csproj" />
+  </Folder>
+  <Folder Name="/Console/">
+    <Project Path="Console/QuestHub.Console.csproj" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="Core/QuestHub.Core.csproj" />
+  </Folder>
+  <Folder Name="/Data/">
+    <Project Path="Data/QuestHub.Data.csproj" />
+  </Folder>
+  <Folder Name="/IntegrationTests/">
+    <Project Path="IntegrationTests/QuestHub.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/QuestHub.Tests.csproj" />
+  </Folder>
+</Solution>

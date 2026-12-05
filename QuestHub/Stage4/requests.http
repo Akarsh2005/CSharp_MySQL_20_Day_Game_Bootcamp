@@ -1,0 +1,65 @@
+### Start the API first: dotnet run --project Api
+### In VS Code install the "REST Client" extension, then click "Send Request" above each call.
+@host = http://localhost:5080
+### Change this to the id returned by the first call
+@id = 1
+
+### 1. Valid request: create a player (201)
+POST {{host}}/api/players
+Content-Type: application/json
+
+{ "name": "AryaApi", "characterType": "Warrior" }
+
+### Player status (200)
+GET {{host}}/api/players/{{id}}
+
+### Inventory
+GET {{host}}/api/players/{{id}}/inventory
+
+### Ask for a riddle
+POST {{host}}/api/players/{{id}}/explore
+Content-Type: application/json
+
+{ "location": "AncientRuins" }
+
+### Answer it (replace the number)
+POST {{host}}/api/players/{{id}}/explore
+Content-Type: application/json
+
+{ "location": "AncientRuins", "answer": 42 }
+
+### Claim the first quest (200, then 409 if sent twice)
+POST {{host}}/api/players/{{id}}/quests/Q1/complete
+
+### Quest journal
+GET {{host}}/api/players/{{id}}/quests
+
+### Explore the Cave
+POST {{host}}/api/players/{{id}}/explore
+Content-Type: application/json
+
+{ "location": "Cave" }
+
+### Buy food
+POST {{host}}/api/players/{{id}}/inventory
+Content-Type: application/json
+
+{ "itemName": "Food", "quantity": 1 }
+
+### History
+GET {{host}}/api/players/{{id}}/history?take=10
+
+### Analytics
+GET {{host}}/api/players/{{id}}/analytics
+
+### 2. Invalid request (400)
+POST {{host}}/api/players/{{id}}/inventory
+Content-Type: application/json
+
+{ "itemName": "Food", "quantity": 0 }
+
+### 3. Missing resource (404)
+GET {{host}}/api/players/999999
+
+### 4. Business rule conflict (409)
+POST {{host}}/api/players/{{id}}/quests/Q4/complete

@@ -1,4 +1,4 @@
-"""Builds the 15 lesson PDFs. Run from anywhere:  python tools/make_pdfs.py"""
+"""Builds the 20 lesson PDFs. Run from anywhere:  python tools/make_pdfs.py"""
 import sys
 from html import escape
 from pathlib import Path
@@ -13,9 +13,11 @@ from reportlab.platypus import Paragraph, Preformatted, SimpleDocTemplate, Space
 from week1_content import WEEK1
 from week2_content import WEEK2
 from week3_content import WEEK3
+from week4_content import WEEK4
 from extra_week1 import EXTRA1
 from extra_week2 import EXTRA2
 from extra_week3 import EXTRA3
+from extra_week4 import EXTRA4
 
 ROOT = Path(__file__).resolve().parent.parent
 styles = getSampleStyleSheet()
@@ -59,10 +61,13 @@ def build(week, day, lesson):
         table(["Idea", "In plain words"], lesson["concepts"], [120, 390]),
         heading("3. Syntax"), code(lesson["syntax"]),
         heading("Learn it with examples"),
-        text("Try each example on its own: replace the contents of a practice project's Program.cs "
+        text("These are SQL examples. Open a MySQL prompt (see QuestHub/Stage4/README.md), choose the "
+             "questhub_sql database, predict the output, then run each one."
+             if (week, day) == (4, 1) else
+             "Try each example on its own: replace the contents of a practice project's Program.cs "
              "with it, predict the output, then run it."),
     ]
-    examples = (EXTRA1, EXTRA2, EXTRA3)[week - 1][day - 1]
+    examples = (EXTRA1, EXTRA2, EXTRA3, EXTRA4)[week - 1][day - 1]
     for number, (title, explanation, snippet, result) in enumerate(examples, start=1):
         story += [Paragraph(escape(f"Example {number}: {title}"), styles["Heading3"]),
                   text(explanation), code(snippet), text("Output:"), code(result)]
@@ -107,6 +112,6 @@ def build(week, day, lesson):
     print("created", target.relative_to(ROOT))
 
 
-for week_number, lessons in ((1, WEEK1), (2, WEEK2), (3, WEEK3)):
+for week_number, lessons in ((1, WEEK1), (2, WEEK2), (3, WEEK3), (4, WEEK4)):
     for day_number, lesson_data in enumerate(lessons, start=1):
         build(week_number, day_number, lesson_data)
