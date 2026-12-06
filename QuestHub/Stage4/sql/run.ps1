@@ -3,15 +3,25 @@
 param([Parameter(Mandatory)][string]$Script)
 
 $root = Split-Path $PSScriptRoot -Parent
-$line = Get-Content (Join-Path $root '.env') | Where-Object { $_ -like 'QUESTHUB_OWNER_PASSWORD=*' }
-if (-not $line) { throw 'Run setup.ps1 first.' }
+$mysql = (Get-Command mysql.exe -ErrorAction SilentlyContinue).Source
+if (-not $mysql) {
+    $mysql = Get-ChildItem 'C:\Program Files\MySQL\MySQL Server *\bin\mysql.exe' -ErrorAction SilentlyContinue |
+        Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $mysql) { throw 'mysql.exe was not found. Install MySQL Community Server 8.4 first.' }
+
+# The owner connection string was stored in user secrets by setup.ps1
+$entry = dotnet user-secrets list --project (Join-Path $root 'Data') | Where-Object { $_ -like 'ConnectionStrings:QuestHubOwner = *' }
+if (-not $entry) { throw 'Run setup.ps1 first.' }
+$parts = @{}
+($entry -split ' = ', 2)[1] -split ';' | ForEach-Object { $k, $v = $_ -split '=', 2; $parts[$k] = $v }
 
 $path = Join-Path $PSScriptRoot $Script
-$env:MYSQL_PWD = ($line -split '=', 2)[1]          # keeps the password off the command line
+$sqlPath = $path -replace '\\', '/'
+$env:MYSQL_PWD = $parts['password']          # keeps the password off the command line
 try {
-    docker cp $path questhub-mysql:/tmp/practice.sql | Out-Null
-    docker exec -e MYSQL_PWD questhub-mysql mysql -uquesthub_owner --table -e "source /tmp/practice.sql" questhub_sql
+    & $mysql "-u$($parts['user'])" "--host=$($parts['server'])" "--port=$($parts['port'])" --table -e "source $sqlPath" questhub_sql
 }
 finally {
-    Remove-Item Env:MYSQL_PWD
+    Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue
 }

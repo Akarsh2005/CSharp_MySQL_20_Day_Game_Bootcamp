@@ -8,7 +8,7 @@
 | `QuestHub/Stage4/README.md` | Setup, layout, database, chosen rules |
 | `QuestHub/Stage4/CAPSTONE.md` | Demonstration script |
 
-Run `./setup.ps1` in `QuestHub/Stage4` once, with Docker Desktop running. Lessons 1, 2 and 4 need it too.
+Run `./setup.ps1` in `QuestHub/Stage4` once (it needs the MySQL 8.4 service running and asks for the root password). Lessons 1, 2 and 4 need it too.
 
 ## Week 3 at a glance
 | Folder or file | Contents |
