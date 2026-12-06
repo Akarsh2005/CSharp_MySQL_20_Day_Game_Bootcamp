@@ -143,14 +143,14 @@ def build():
             ("Transaction", "All the changes happen, or none of them"),
             ("API", "A way for programs to ask the game to do things over HTTP"),
             ("DTO", "The exact shape of data sent to or from the API"),
-            ("Docker", "Runs MySQL in a contained box on your computer"),
+            ("MySQL service", "MySQL runs in the background on Windows (service MySQL84, port 3306)"),
             ("User secrets", "Keeps passwords outside the source code")]),
         h2("The picture"),
         code("You  ->  Console game  --\\\n                           >--  Core (rules)  <--  Data (EF Core)  <-->  MySQL\n"
              "Swagger -> Web API  -----/"),
         h1("2. Set up and run"),
-        text("Start Docker Desktop. Open a PowerShell terminal in VS Code, then:"),
-        code("cd QuestHub\\Stage4\n./setup.ps1                      # once\ndocker compose up -d             # each day\n"
+        text("Check that the MySQL84 service is running (Get-Service MySQL84). Open a PowerShell terminal in VS Code, then:"),
+        code("cd QuestHub\\Stage4\n./setup.ps1                      # once; asks for the MySQL root password\n"
              "dotnet run --project Console     # play\ndotnet run --project Api         # http://localhost:5080/swagger\n"
              "dotnet test QuestHub.slnx        # all tests"),
         h2("Prove that progress is saved"),
@@ -224,7 +224,7 @@ def build():
             ("What is the Version column?", "It stops an old copy overwriting newer progress"),
             ("Why DTOs?", "To control what clients send and see"),
             ("400, 404 or 409?", "Bad input; not found; rule conflict"),
-            ("Where is the password?", "In user secrets and the ignored .env file"),
+            ("Where is the password?", "In user secrets, outside the project folder"),
             ("Why two database accounts?", "The running game cannot change tables")], 200),
         text("For the demonstration script and Git steps, see CAPSTONE.md. For every endpoint, see API.md."),
     ]

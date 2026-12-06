@@ -1,5 +1,5 @@
 # Lesson text for Week 4. Used by make_pdfs.py
-SETUP = "Needs Docker Desktop running and QuestHub/Stage4/setup.ps1 run once."
+SETUP = "Needs the MySQL 8.4 service running and QuestHub/Stage4/setup.ps1 run once."
 
 WEEK4 = [
 {
@@ -27,7 +27,7 @@ WEEK4 = [
 "input": "none",
 "output": "Heroes and bags:\n  Arya | 30 | Food | 2\n  Bran | 5 | - | 0\nRejected by the database (error 3819): negative coins\nPurchase failed, rolled back\nAfter rollback:\n  Arya | 30\nTotals:\n  1 | 30",
 "errors": [
- ("Unable to connect to any of the specified MySQL hosts", "MySQL is not running.", "Start Docker Desktop, then docker compose up -d."),
+ ("Unable to connect to any of the specified MySQL hosts", "MySQL is not running.", "Start the MySQL84 service (services.msc, or Start-Service MySQL84 as administrator)."),
  ("Access denied for user", "Wrong password or account.", "Run setup.ps1 again."),
  ("Duplicate entry for key", "A primary key or UNIQUE value repeats.", "Update the row instead of inserting."),
  ("Cannot add or update a child row", "Foreign key has no parent row.", "Insert the parent first."),
@@ -154,7 +154,7 @@ WEEK4 = [
  ("Environment.ExitCode", "Lets a script see that tests failed."),
 ],
 "input": "none",
-"output": "Connecting to 127.0.0.1:3307 as questhub_owner (password hidden)\nPASS Committed change is stored\nPASS Failed operation is rolled back\nPASS Constraint refuses negative coins\nAll tests passed.",
+"output": "Connecting to 127.0.0.1:3306 as questhub_owner (password hidden)\nPASS Committed change is stored\nPASS Failed operation is rolled back\nPASS Constraint refuses negative coins\nAll tests passed.",
 "errors": [
  ("Connection string is not set", "Secrets were not created on this computer.", "Run setup.ps1."),
  ("A password appears in git diff", "It was typed into a file.", "Remove it, change the password, use secrets."),
@@ -170,7 +170,7 @@ WEEK4 = [
  ("Why not mock the database everywhere?", "Mapping, constraints and SQL errors only appear with a real one."),
  ("Where are user secrets?", "In your user profile, outside the repository."),
  ("Are user secrets encrypted?", "No. They only keep secrets out of source control."),
- ("What goes in .gitignore?", "bin, obj, logs, reports, .env and other local files."),
+ ("What goes in .gitignore?", "bin, obj, logs, reports and other local files."),
  ("What does a clean checkout prove?", "The setup steps are complete."),
 ],
 "game": "QuestHub/Stage4/IntegrationTests uses a temporary database for each run; setup.ps1 creates the accounts and secrets.",

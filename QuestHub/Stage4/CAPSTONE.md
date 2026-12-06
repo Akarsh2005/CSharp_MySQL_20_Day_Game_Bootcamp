@@ -4,7 +4,7 @@ Rehearse once before showing it. All commands run in `QuestHub/Stage4`.
 
 ## Before you start
 ```
-docker compose up -d
+Get-Service MySQL84              # should say Running
 dotnet build QuestHub.slnx
 ```
 
@@ -19,7 +19,7 @@ dotnet build QuestHub.slnx
 | 6 | Use the API | `dotnet run --project Api`, open `/swagger` | Get player, inventory, quests, history, analytics |
 | 7 | Four cases | `requests.http` calls marked 1 to 4 | 201, 400, 404, 409 |
 | 8 | Tests | `dotnet test QuestHub.slnx` | "Unit tests for rules, integration tests for HTTP and database." |
-| 9 | Secrets | `git grep -i "password="` and `git check-ignore .env` | "No password is committed; `.env` is ignored." |
+| 9 | Secrets | `git grep -i "password="` and `dotnet user-secrets list --project Data` | "No password is committed; connection strings live in user secrets outside the repository." |
 
 For step 9 the search should only find setup code and examples without a real password.
 
@@ -33,9 +33,10 @@ dotnet test IntegrationTests --filter RolledBack
 
 ### Look inside the database
 ```
-docker exec -it questhub-mysql mysql -uquesthub_app -p questhub
+dotnet user-secrets list --project Data     # find the password inside ConnectionStrings:QuestHub (do not show it)
+& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -uquesthub_app -p questhub
 ```
-The password is `QUESTHUB_APP_PASSWORD` in `.env`. Then:
+Type the `questhub_app` password from the `ConnectionStrings:QuestHub` secret (do not show it on screen). Then:
 ```
 SELECT Id, Name, Coins, Health, Level FROM Players;
 SELECT * FROM PlayerInventory;

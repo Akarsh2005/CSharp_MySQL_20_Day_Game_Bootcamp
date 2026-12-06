@@ -31,7 +31,7 @@ public class DesignTimeFactory : IDesignTimeDbContextFactory<QuestHubDbContext>
     {
         string connection;
         try { connection = QuestHubSettings.ConnectionString("QuestHubOwner"); }
-        catch (InvalidOperationException) { connection = "server=127.0.0.1;port=3307;database=questhub"; }
+        catch (InvalidOperationException) { connection = "server=127.0.0.1;port=3306;database=questhub"; }
         return new QuestHubDbContext(QuestHubSettings.Options(connection));
     }
 }

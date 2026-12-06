@@ -1,25 +1,29 @@
 # QuestHub Week 4: MySQL, EF Core and a REST API
 
 ## Setup (once)
-1. Install the .NET 10 SDK and Docker Desktop, and **start Docker Desktop**.
+1. Install the .NET 10 SDK and **MySQL Community Server 8.4** (the Windows installer; it creates the service
+   `MySQL84` and listens on port 3306).
 2. In a PowerShell terminal in this folder:
    ```
    ./setup.ps1
    ```
-   It creates random passwords in `.env`, starts MySQL on port 3307 (this computer only), stores the connection
-   strings in .NET user secrets and applies the migrations.
+   It asks for the MySQL **root** password (typed hidden, never saved). It then creates the three databases and
+   two limited accounts with random passwords, stores the connection strings in .NET user secrets and applies the
+   migrations. If your service has another name, use `./setup.ps1 -ServiceName <name>`; for another port, `-Port 3307`.
 
 If PowerShell refuses to run scripts: `powershell -ExecutionPolicy Bypass -File ./setup.ps1`
 
 ## Every day
+MySQL starts with Windows (service `MySQL84`). If it is stopped, start it in `services.msc`, or in an
+administrator terminal: `Start-Service MySQL84`.
 ```
-docker compose up -d                  # start MySQL (docker compose stop to stop it)
 dotnet run --project Console          # play
 dotnet run --project Api              # API with Swagger at http://localhost:5080/swagger
 dotnet test QuestHub.slnx             # 47 unit tests and 21 integration tests
 ```
 The console and API use the same database, so a player created in one can be read by the other.
-`docker compose down -v` deletes the database completely; run `./setup.ps1` again afterwards.
+To start again from nothing, as root in a MySQL prompt: `DROP DATABASE questhub; CREATE DATABASE questhub CHARACTER SET utf8mb4;`
+then run `./setup.ps1` again.
 
 ## Layout
 | Folder | Contents | Depends on |

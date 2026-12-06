@@ -140,7 +140,7 @@ def start_page():
             ("1", "1", "Treasure Hunt: explore, shop, inventory, reach 50 coins", ".NET 10"),
             ("2", "2", "Lost Temple: characters, combat, equipment, quests", ".NET 10"),
             ("3", "3", "Analytics, files, logging, unit tests", ".NET 10"),
-            ("4", "4", "MySQL saving, REST API, integration tests", ".NET 10, Docker Desktop"),
+            ("4", "4", "MySQL saving, REST API, integration tests", ".NET 10, MySQL 8.4 service"),
         ], [0.09, 0.09, 0.57, 0.25]),
         Spacer(1, 8),
         Paragraph("How to use this tutorial", H2),
@@ -251,9 +251,8 @@ def stage4():
     route, ending = journey(4)
     analytics, files = reports_and_files()
     story = [PageBreak(), Paragraph("Stage 4: MySQL and REST API", H1),
-             text("Start <b>Docker Desktop</b> first. Run the first three lines, wait until the database shows "
-                  "<b>(healthy)</b>, then start the game."),
-             code(f"cd {PROJECT}\\QuestHub\\Stage4\ndocker compose up -d\ndocker ps\ndotnet run --project Console -- 1"),
+             text("Make sure the <b>MySQL84</b> service is <b>Running</b> (first command), then start the game."),
+             code(f"cd {PROJECT}\\QuestHub\\Stage4\nGet-Service MySQL84\ndotnet run --project Console -- 1"),
              text("Setup was already done on this computer. On a new computer run <font name='Courier'>./setup.ps1</font> "
                   "once."),
              text("Use a name that has not been used before. A known name loads that saved game instead. "
@@ -296,9 +295,9 @@ def stage4():
                      code("./sql/run.ps1 01_schema.sql\n./sql/run.ps1 02_crud.sql\n"
                           "./sql/run.ps1 03_joins_and_totals.sql\n./sql/run.ps1 04_transactions.sql"),
                      text("Run them in this order. They use a separate practice database."))
-    story += section("F. When you finish", code("docker compose stop"))
+    story += section("F. When you finish", text("Nothing to stop: MySQL keeps running in the background. Just close the game with option 11."))
     story += section("If something goes wrong", table(["Message", "What to do"], [
-        ("Cannot reach the database", "Start Docker Desktop, then run docker compose up -d"),
+        ("Cannot reach the database", "Start the MySQL84 service (services.msc, or Start-Service MySQL84 as administrator)"),
         ("Running scripts is disabled",
          "powershell -ExecutionPolicy Bypass -File ./sql/run.ps1 01_schema.sql"),
         ("A file is in use during build", "Stop the running game or API with Ctrl+C"),
