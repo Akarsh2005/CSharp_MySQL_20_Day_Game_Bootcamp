@@ -75,7 +75,9 @@ Run `dotnet test QuestHub/Stage4/QuestHub.slnx` first and note the result here:
 | 8 | API: create, get, inventory, quests, history, analytics | 201 then 200 | |
 | 9 | API: quantity 0 / unknown player / claim Q4 early | 400 / 404 / 409 | |
 | 10 | sql scripts 01 to 04 | Results match the comments | |
-| 11 | dotnet test QuestHub.slnx | 47 unit and 20 integration tests pass | |
+| 11 | dotnet test QuestHub.slnx | 47 unit and 21 integration tests pass | |
+| 12 | Reach 50 coins | "STAGE 1 COMPLETE" appears once and the game continues | |
+| 13 | Load a finished game, open the journal | Shown read-only; no day can be advanced | |
 
 ## Debugging demonstration
 1. Set a breakpoint in `Buy` (Stage 1) with F9 and press F5.

@@ -184,8 +184,8 @@ public class ReportingService(IGameStore store, GameGateway games)
     public async Task<IReadOnlyList<HistoryResponse>> HistoryAsync(int id, int take, CancellationToken token)
     {
         await games.LoadAsync(id, token);   // 404 for an unknown player
-        var records = await store.HistoryAsync(id, token);
-        return records.TakeLast(take).Select(r => new HistoryResponse(
+        var records = await store.RecentHistoryAsync(id, take, token);
+        return records.Select(r => new HistoryResponse(
             r.Id, r.Timestamp, r.Type.ToString(), r.Location.ToString(), r.EnemyName, r.QuestId, r.CoinsChange,
             r.DamageReceived, r.Battle?.ToString(), r.Description)).ToList();
     }

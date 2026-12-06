@@ -42,6 +42,8 @@ BEGIN
     UPDATE Players SET Coins = Coins - total WHERE Id = pPlayer;
     INSERT INTO PlayerInventory (PlayerId, ItemId, Quantity) VALUES (pPlayer, pItem, pQuantity)
         ON DUPLICATE KEY UPDATE Quantity = Quantity + pQuantity;
+    INSERT INTO AdventureEvents (PlayerId, EventType, Location, CoinsChange, Description)
+        SELECT pPlayer, 'Purchase', 'Village', -total, CONCAT(pQuantity, ' x ', Name) FROM Items WHERE Id = pItem;
     COMMIT;
     SELECT 'Purchase committed' AS Result;
 END //
@@ -50,3 +52,5 @@ DELIMITER ;
 CALL BuyItem(@arya, @potion, 1);      -- committed
 CALL BuyItem(@arya, @potion, 99);     -- rolled back: not enough coins
 SELECT Coins FROM Players WHERE Id = @arya;                                -- 10.00
+-- Only the successful purchases left an event behind
+SELECT EventType, CoinsChange, Description FROM AdventureEvents WHERE PlayerId = @arya AND EventType = 'Purchase';

@@ -16,7 +16,7 @@ If PowerShell refuses to run scripts: `powershell -ExecutionPolicy Bypass -File 
 docker compose up -d                  # start MySQL (docker compose stop to stop it)
 dotnet run --project Console          # play
 dotnet run --project Api              # API with Swagger at http://localhost:5080/swagger
-dotnet test QuestHub.slnx             # 47 unit tests and 20 integration tests
+dotnet test QuestHub.slnx             # 47 unit tests and 21 integration tests
 ```
 The console and API use the same database, so a player created in one can be read by the other.
 `docker compose down -v` deletes the database completely; run `./setup.ps1` again afterwards.
@@ -58,6 +58,9 @@ User secrets are not encrypted; they only keep passwords out of the repository.
 
 Deleting a player deletes their rows (cascade). Deleting an item, quest or enemy that is in use is refused (restrict).
 
+**Updates:** keys never change after a row is created (automatic numbers and fixed quest ids), so no
+`ON UPDATE` rule is declared. MySQL then refuses a change to a key that other rows still point to.
+
 **Relationships:** a player has many inventory rows, quest rows, locations, events and battles. Each inventory row
 points to one item, each quest row to one quest, each battle to one enemy and one event.
 
@@ -84,7 +87,7 @@ Confirm these with your trainer.
 | API exploring | Forest, Cave, AncientRuins (riddle in two calls) and LockedGate (gate and Guardian) |
 | Extra endpoint | `PUT /api/players/{id}/equipment`, so weapons and armor can be used through the API |
 | Player names | Unique. The console loads the player with the name you type |
-| Finished games | Kept; status and reports can be viewed. Use a new name to play again |
+| Finished games | Kept and read-only; status, journal and reports can be viewed. Use a new name to play again |
 | Treasure Shield | Costs 12, absorbs one whole attack including poison, then is used up |
 | Authentication | None. The API is for local practice and must not be exposed to a network |
 

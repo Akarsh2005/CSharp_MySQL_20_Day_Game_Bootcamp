@@ -288,7 +288,7 @@ def game_explained():
         h3("Win and lose"),
         two(["Result", "How"], [("Win", "Defeat the Temple Guardian and claim the treasure"),
                                 ("Lose", "Your health reaches 0")]),
-        text("You start with 100 health, 10 coins, level 1 and an empty bag. Reaching 50 coins is only a milestone."),
+        text("You start with 100 health, 10 coins, level 1 and an empty bag. At 50 coins the game shows STAGE 1 COMPLETE and carries on."),
         h3("Choose a character"),
         two(["Type", "Special power"], [
             ("Warrior", "Takes 5 less physical damage from every hit. Easiest for beginners"),

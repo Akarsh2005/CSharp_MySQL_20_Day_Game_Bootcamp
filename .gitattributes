@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Never change line endings inside PDF files
+*.pdf binary

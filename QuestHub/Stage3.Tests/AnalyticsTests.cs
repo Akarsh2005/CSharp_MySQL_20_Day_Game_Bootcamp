@@ -50,10 +50,12 @@ public class AnalyticsTests
     [Fact]
     public void Sorting_ProducesExpectedOrder()
     {
+        // Act
         var recent = analytics.Recent();
         var enemies = analytics.EnemiesByVictories();
         var locations = analytics.LocationsByCoinsEarned();
 
+        // Assert
         Assert.Equal(new[] { 7, 6, 5, 4, 3 }, recent.Select(r => r.Id));
         Assert.Equal(new[] { "Frog", "Tiger" }, enemies.Select(e => e.Enemy));
         Assert.Equal(Location.Cave, locations[0].Location);
@@ -63,10 +65,12 @@ public class AnalyticsTests
     [Fact]
     public void Grouping_ProducesCorrectCountsAndTotals()
     {
+        // Act
         var byType = analytics.ByEventType();
         var all = analytics.Overall();
         var frog = analytics.EnemiesByVictories()[0];
 
+        // Assert
         Assert.Equal(3, byType.Single(g => g.Group == "Combat").Events);
         Assert.Equal(26m, all.Earned);
         Assert.Equal(5m, all.Spent);
@@ -81,10 +85,13 @@ public class AnalyticsTests
     [Fact]
     public void Join_IncludesIncompleteQuests()
     {
+        // Arrange
         var journal = new QuestJournal();
 
+        // Act
         var report = analytics.QuestReport(journal);
 
+        // Assert
         Assert.Equal(4, report.Count);
         Assert.True(report.Single(r => r.Id == QuestJournal.ObtainKey).Completed);
         Assert.Equal(15m, report.Single(r => r.Id == QuestJournal.ObtainKey).Reward);
@@ -95,13 +102,16 @@ public class AnalyticsTests
     [Fact]
     public void QuestStatusGroups_AndRewards_AreCorrect()
     {
+        // Arrange
         var quests = new QuestService(clock);
         var player = new Player("Arya", CharacterType.Ranger);
         quests.Start(player, QuestJournal.FindClue);
         quests.TryComplete(player, QuestJournal.FindClue, new List<string>());
 
+        // Act
         var groups = analytics.ByQuestStatus(player.Journal);
 
+        // Assert
         Assert.Equal(1, groups.Single(g => g.Status == QuestStatus.Completed).Quests);
         Assert.Equal(3, groups.Single(g => g.Status == QuestStatus.NotStarted).Quests);
         Assert.Equal((10, 20), analytics.TotalQuestRewards(player.Journal));
@@ -111,8 +121,10 @@ public class AnalyticsTests
     [Fact]
     public void DeferredQuery_SeesLaterChanges_ButListDoesNot()
     {
+        // Act
         var (deferred, materialised) = AnalyticsService.DeferredDemo();
 
+        // Assert
         Assert.Equal(2, deferred);
         Assert.Equal(1, materialised);
     }
@@ -120,10 +132,13 @@ public class AnalyticsTests
     [Fact]
     public void EmptyHistory_GivesZeroTotals()
     {
+        // Arrange
         var empty = new AnalyticsService(new AdventureHistory(clock));
 
+        // Act
         var all = empty.Overall();
 
+        // Assert
         Assert.Equal(0, all.Events);
         Assert.Equal(0.0, all.AverageDamagePerBattle);
         Assert.Empty(empty.EnemiesByVictories());

@@ -119,6 +119,21 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
         Assert.Equal("Exploration", Assert.Single(history).Type);
     }
 
+    [Fact]
+    public async Task History_WithTake_ReturnsOnlyTheNewestEventsInOrder()
+    {
+        // Arrange: three explorations give events 1, 2 and 3
+        PlayerResponse player = await CreatePlayerAsync();
+        api.Random.Value = 41;
+        for (int i = 0; i < 3; i++) await ExploreAsync(player.Id, "Forest");
+
+        // Act
+        var history = await GetAsync<List<HistoryResponse>>($"/api/players/{player.Id}/history?take=2");
+
+        // Assert
+        Assert.Equal(new[] { 2, 3 }, history.Select(h => h.Id));
+    }
+
     // ---------- quests ----------
     [Fact]
     public async Task CompletingAQuest_PaysOnce_AndASecondClaimIsAConflict()
@@ -151,19 +166,24 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
     [InlineData("/api/players/{id}/explore", """{"location":"Moon"}""")]
     public async Task InvalidRequests_Return400(string url, string body)
     {
+        // Arrange
         PlayerResponse player = await CreatePlayerAsync();
 
+        // Act
         var response = await client.PostAsync(url.Replace("{id}", player.Id.ToString()),
             new StringContent(body, Encoding.UTF8, "application/json"));
 
+        // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
     public async Task MissingResources_Return404()
     {
+        // Arrange
         PlayerResponse player = await CreatePlayerAsync();
 
+        // Act and Assert
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/players/999999")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/players/999999/history")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await CompleteAsync(player.Id, "Q9")).StatusCode);
@@ -174,15 +194,18 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task RuleConflicts_Return409_AndChangeNothing()
     {
+        // Arrange
         PlayerResponse player = await CreatePlayerAsync();
         string url = $"/api/players/{player.Id}";
 
+        // Act
         var ineligible = await CompleteAsync(player.Id, "Q1");
         var tooExpensive = await PostAsync($"{url}/inventory", new { itemName = "Warrior Sword", quantity = 1 });
         var notForSale = await PostAsync($"{url}/inventory", new { itemName = "Temple Key", quantity = 1 });
         var lockedGate = await PostAsync($"{url}/explore", new { location = "LockedGate" });
         var sameName = await PostAsync("/api/players", new { name = player.Name, characterType = "Healer" });
 
+        // Assert
         Assert.All(new[] { ineligible, tooExpensive, notForSale, lockedGate, sameName },
                    r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
         Assert.Equal(10m, (await GetAsync<PlayerResponse>(url)).Coins);   // the entry fee was not kept
@@ -213,13 +236,16 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task QuestCompletionFailingHalfWay_IsRolledBack_AndCanBeRetried()
     {
+        // Arrange
         PlayerResponse player = await CreatePlayerAsync();
         await SolveRiddleAsync(player.Id);
         api.Checkpoint.Fail = true;
 
+        // Act
         var failed = await CompleteAsync(player.Id, "Q1");
         api.Checkpoint.Fail = false;
 
+        // Assert
         Assert.Equal(HttpStatusCode.InternalServerError, failed.StatusCode);
         await using (var db = api.NewDbContext())
         {
@@ -232,11 +258,13 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task DatabaseConstraints_RejectNegativeCoinsAndSecondRewardClaims()
     {
+        // Arrange
         PlayerResponse player = await CreatePlayerAsync();
         await SolveRiddleAsync(player.Id);
         await CompleteAsync(player.Id, "Q1");
         await using var db = api.NewDbContext();
 
+        // Act and Assert
         await Assert.ThrowsAnyAsync<Exception>(() =>
             db.Database.ExecuteSqlAsync($"UPDATE Players SET Coins = -1 WHERE Id = {player.Id}"));
 
@@ -249,13 +277,16 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task AnOutOfDateCopy_CannotOverwriteNewerProgress()
     {
+        // Arrange
         PlayerResponse player = await CreatePlayerAsync();
         await using var db = api.NewDbContext();
         var store = new EfGameStore(db, new NoCheckpoint());
         GameSnapshot old = (await store.LoadAsync(player.Id))!;
 
+        // Act
         await ExploreAsync(player.Id, "Forest");               // someone else saves first
 
+        // Assert
         await Assert.ThrowsAsync<SaveConflictException>(() => store.SaveAsync(old));
         Assert.Equal(15m, (await GetAsync<PlayerResponse>($"/api/players/{player.Id}")).Coins);
     }
@@ -323,9 +354,11 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task FullJourneyThroughTheApi_WinsTheTreasure()
     {
+        // Arrange
         PlayerResponse player = await CreatePlayerAsync();
         string url = $"/api/players/{player.Id}";
 
+        // Act
         await SolveRiddleAsync(player.Id);                                    // clue
         Assert.Equal(HttpStatusCode.OK, (await CompleteAsync(player.Id, "Q1")).StatusCode);
         await SolveRiddleAsync(player.Id);                                    // loot value 2: the key
@@ -348,6 +381,7 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
         Assert.Equal(GameStatus.Won, temple.Player.Status);
         Assert.Equal(HttpStatusCode.OK, (await CompleteAsync(player.Id, "Q4")).StatusCode);
 
+        // Assert
         var quests = await GetAsync<List<QuestResponse>>($"{url}/quests");
         Assert.All(quests, q => Assert.Equal("Completed", q.Status));
         var analytics = await GetAsync<AnalyticsResponse>($"{url}/analytics");

@@ -1,4 +1,5 @@
 using QuestHub.Models;
+using QuestHub.Persistence;
 using QuestHub.Services;
 
 namespace QuestHub.UI;
@@ -138,8 +139,8 @@ public static class InventoryScreen
                         await save();
                     }
                     break;
-                case "4": player.Equipment.UnequipWeapon(); Console.WriteLine("Weapon slot is empty."); await save(); break;
-                case "5": player.Equipment.UnequipArmor(); Console.WriteLine("Armor slot is empty."); await save(); break;
+                case "4": session.EnsureActive(); player.Equipment.UnequipWeapon(); Console.WriteLine("Weapon slot is empty."); await save(); break;
+                case "5": session.EnsureActive(); player.Equipment.UnequipArmor(); Console.WriteLine("Armor slot is empty."); await save(); break;
                 case "6": return;
                 default: Console.WriteLine("Invalid selection."); break;
             }
@@ -220,11 +221,15 @@ public static class JournalScreen
         Player player = session.Player;
         QuestService quests = session.Quests;
         GameClock clock = session.Clock;
+        bool finished = session.Status != GameStatus.Active;
         while (true)
         {
-            Input.Show(quests.Update(player));
-            session.Recorder.SyncProgress(player, Location.Village);
-            await save();
+            if (!finished)
+            {
+                Input.Show(quests.Update(player));
+                session.Recorder.SyncProgress(player, Location.Village);
+                await save();
+            }
             Console.WriteLine($"\nQUEST JOURNAL   (today: {clock.Today:yyyy-MM-dd})");
             Console.WriteLine(new string('-', 60));
             foreach (Quest q in player.Journal.Quests)
@@ -238,6 +243,11 @@ public static class JournalScreen
                 Console.WriteLine($"    Earned: {earned}");
             }
             Console.WriteLine(new string('-', 60));
+            if (finished)
+            {
+                Console.WriteLine("This adventure is finished, so the journal is read-only.");
+                return;
+            }
 
             Console.WriteLine("1. Start or restart 'Defeat the Tiger'  2. Advance one day (demo)  3. Return");
             switch (Input.Text("Choose an option: "))

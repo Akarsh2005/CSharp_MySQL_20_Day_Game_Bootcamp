@@ -327,11 +327,12 @@ public class GameSession
         messages.AddRange(Quests.Update(Player));
         Recorder.SyncProgress(Player, location);
 
-        // The Week 1 goal of 50 coins is a milestone, not the end of the game
+        // The Week 1 goal of 50 coins completes Stage 1; the game continues to the Lost Temple
         if (!MapAnnounced && Player.Coins >= TreasureMapCoins)
         {
             MapAnnounced = true;
-            messages.Add("50 coins reached: the first treasure is unlocked! The Lost Temple still awaits.");
+            messages.Add("==== STAGE 1 COMPLETE: 50 coins, the first treasure is unlocked! ====\n" +
+                         "You found a clue to the Lost Temple. Stage 2: finish the quests and defeat the Guardian.");
         }
         return messages;
     }

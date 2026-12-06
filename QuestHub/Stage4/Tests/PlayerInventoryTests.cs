@@ -21,10 +21,13 @@ public class PlayerInventoryTests
     [Fact]
     public void TakeDamage_StopsAtZero()
     {
+        // Arrange
         var player = NewPlayer();
 
+        // Act
         player.TakeDamage(500);
 
+        // Assert
         Assert.Equal(0, player.Health);
     }
 
@@ -81,57 +84,72 @@ public class PlayerInventoryTests
     [Fact]
     public void Healer_GetsExtraFiveFromPotion()
     {
+        // Arrange
         var healer = NewPlayer(CharacterType.Healer);
         healer.Inventory.Add(ItemCatalogue.HealingPotion);
         healer.TakeDamage(50);
 
+        // Act
         healer.UseItem(ItemCatalogue.HealingPotion, out _);
 
+        // Assert
         Assert.Equal(65, healer.Health);
     }
 
     [Fact]
     public void Warrior_TakesLessPhysicalDamage()
     {
+        // Arrange
         var warrior = NewPlayer(CharacterType.Warrior);
 
+        // Act
         int taken = warrior.ReceiveAttack(20, 0);
 
+        // Assert
         Assert.Equal(15, taken);
     }
 
     [Fact]
     public void Ranger_EarnsTenPercentMoreWhenExploring()
     {
+        // Arrange
         var ranger = NewPlayer();
 
+        // Act
         decimal gained = ranger.EarnExplorationCoins(10m);
 
+        // Assert
         Assert.Equal(11m, gained);
     }
 
     [Fact]
     public void Equip_ReplacesItemInSameSlot()
     {
+        // Arrange
         var player = NewPlayer();
         player.Inventory.Add(ItemCatalogue.BasicArmor);
         player.Inventory.Add(ItemCatalogue.AdvancedArmor);
         player.Equipment.Equip(ItemCatalogue.BasicArmor);
 
+        // Act
         player.Equipment.Equip(ItemCatalogue.AdvancedArmor);
 
+        // Assert
         Assert.Same(ItemCatalogue.AdvancedArmor, player.Equipment.Armor);
     }
 
     [Fact]
     public void ItemIds_AreNeverReused()
     {
+        // Arrange
         var inventory = NewPlayer().Inventory;
         inventory.Add(ItemCatalogue.Food);
         inventory.Remove(ItemCatalogue.Food);
 
+        // Act
         inventory.Add(ItemCatalogue.Food);
 
+        // Assert
         Assert.Equal(2, inventory.Entries[0].Id);
     }
 }

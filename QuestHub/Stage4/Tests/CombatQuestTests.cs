@@ -58,13 +58,16 @@ public class CombatQuestTests
     [Fact]
     public void QuestReward_CannotBeClaimedTwice()
     {
+        // Arrange
         var quests = new QuestService(clock);
         var player = new Player("Arya", CharacterType.Ranger);
         quests.Start(player, QuestJournal.FindClue);
         quests.TryComplete(player, QuestJournal.FindClue, new List<string>());
 
+        // Act
         bool again = quests.TryComplete(player, QuestJournal.FindClue, new List<string>());
 
+        // Assert
         Assert.False(again);
         Assert.Equal(20m, player.Coins);
         Assert.Equal(20, player.Xp);
@@ -73,6 +76,7 @@ public class CombatQuestTests
     [Fact]
     public void Quest_FailsAfterDeadlineAndCanRestart()
     {
+        // Arrange
         var quests = new QuestService(clock);
         var player = new Player("Arya", CharacterType.Ranger);
         quests.Start(player, QuestJournal.FindClue);
@@ -80,8 +84,10 @@ public class CombatQuestTests
         quests.Start(player, QuestJournal.DefeatTiger);
         clock.Now = clock.Now.AddDays(4);
 
+        // Act
         quests.Update(player);
 
+        // Assert
         Assert.Equal(QuestStatus.Failed, player.Journal.Get(QuestJournal.DefeatTiger).Status);
         Assert.True(quests.Start(player, QuestJournal.DefeatTiger));
     }
@@ -89,10 +95,13 @@ public class CombatQuestTests
     [Fact]
     public void Experience_LevelsUpAndRaisesMaximumHealth()
     {
+        // Arrange
         var player = new Player("Arya", CharacterType.Healer);
 
+        // Act
         int levels = player.GainXp(210);
 
+        // Assert
         Assert.Equal(2, levels);
         Assert.Equal(3, player.Level);
         Assert.Equal(120, player.MaxHealth);
@@ -101,6 +110,7 @@ public class CombatQuestTests
     [Fact]
     public void SyncProgress_RecordsEachQuestAndLevelOnce()
     {
+        // Arrange
         var history = new AdventureHistory(clock);
         var recorder = new AdventureRecorder(history);
         var quests = new QuestService(clock);
@@ -109,9 +119,11 @@ public class CombatQuestTests
         quests.TryComplete(player, QuestJournal.FindClue, new List<string>());
         player.GainXp(100);
 
+        // Act
         recorder.SyncProgress(player, Location.AncientRuins);
         recorder.SyncProgress(player, Location.AncientRuins);
 
+        // Assert
         Assert.Single(history.Records, r => r.Type == EventType.QuestCompleted);
         Assert.Single(history.Records, r => r.Type == EventType.LevelUp);
     }
@@ -119,6 +131,7 @@ public class CombatQuestTests
     [Fact]
     public void Ruins_LimitsRewardsToThreePerDay()
     {
+        // Arrange
         var quests = new QuestService(clock);
         var exploration = new ExplorationService(new FixedRandom(0));
         var ruins = new RuinsService(new FixedRandom(0), clock, quests, exploration);
@@ -129,8 +142,10 @@ public class CombatQuestTests
         for (int i = 0; i < 3; i++) ruins.Solve(player, challenge, 12);
         decimal coins = player.Coins;
 
+        // Act
         RuinsResult fourth = ruins.Solve(player, challenge, 12);
 
+        // Assert
         Assert.Equal(coins, player.Coins);
         Assert.Equal("The Ruins hold nothing more today.", fourth.Message);
         clock.Now = clock.Now.AddDays(1);
@@ -141,12 +156,15 @@ public class CombatQuestTests
     [Fact]
     public void Ruins_WrongAnswerCostsHealth()
     {
+        // Arrange
         var exploration = new ExplorationService(new FixedRandom(0));
         var ruins = new RuinsService(new FixedRandom(0), clock, new QuestService(clock), exploration);
         var player = new Player("Arya", CharacterType.Warrior);
 
+        // Act
         RuinsResult result = ruins.Solve(player, new RuinsChallenge(2, 2), 5);
 
+        // Assert
         Assert.False(result.Correct);
         Assert.Equal(90, player.Health);
     }
@@ -154,12 +172,15 @@ public class CombatQuestTests
     [Fact]
     public void TempleKey_OpensGateAndIsConsumed()
     {
+        // Arrange
         var exploration = new ExplorationService(new FixedRandom(0));
         var player = new Player("Arya", CharacterType.Ranger);
         player.Inventory.Add(ItemCatalogue.TempleKey);
 
+        // Act
         bool opened = exploration.TryOpenGate(player);
 
+        // Assert
         Assert.True(opened);
         Assert.False(player.Inventory.Owns(ItemCatalogue.TempleKey));
         Assert.False(exploration.CanEnterTemple(player));
@@ -168,13 +189,16 @@ public class CombatQuestTests
     [Fact]
     public void Shop_AppliesFestivalPriceAndRejectsUnaffordable()
     {
+        // Arrange
         var shop = new ShopService(new FixedRandom(1));
         var player = new Player("Arya", CharacterType.Warrior);
         MarketCondition market = shop.PickMarket();
 
+        // Act
         bool armor = shop.TryBuy(player, ItemCatalogue.AdvancedArmor, 1, market, out _);
         bool food = shop.TryBuy(player, ItemCatalogue.Food, 2, market, out decimal total);
 
+        // Assert
         Assert.False(armor);
         Assert.True(food);
         Assert.Equal(3.60m, total);

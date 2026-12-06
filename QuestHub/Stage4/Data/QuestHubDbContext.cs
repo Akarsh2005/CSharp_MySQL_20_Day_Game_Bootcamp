@@ -146,9 +146,9 @@ public class QuestHubDbContext(DbContextOptions<QuestHubDbContext> options) : Db
     // Reference data comes from the game classes, so the numbers are written only once
     private static void Seed(ModelBuilder model)
     {
-        model.Entity<ItemEntity>().HasData(ItemCatalogue.All.Select((item, index) => new ItemEntity
+        model.Entity<ItemEntity>().HasData(ItemCatalogue.All.Select(item => new ItemEntity
         {
-            Id = index + 1,
+            Id = item.Id,
             Name = item.Name,
             Category = item.Category,
             BasePrice = item.BasePrice,

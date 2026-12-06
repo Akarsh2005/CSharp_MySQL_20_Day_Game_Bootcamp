@@ -145,14 +145,26 @@ public class EfGameStore(QuestHubDbContext db, ISaveCheckpoint checkpoint) : IGa
         }
     }
 
-    // A projection: only the columns the reports need
+    // The whole history, for analytics and export
     public async Task<IReadOnlyList<AdventureRecord>> HistoryAsync(int playerId, CancellationToken token = default) =>
-        await db.AdventureEvents.AsNoTracking()
-            .Where(e => e.PlayerId == playerId)
-            .OrderBy(e => e.Sequence)
-            .Select(e => new AdventureRecord(e.Sequence, e.OccurredAt, e.EventType, e.Location, e.EnemyName,
-                                             e.QuestId, e.CoinsChange, e.DamageReceived, e.BattleResult, e.Description))
-            .ToListAsync(token);
+        await Records(EventsOf(playerId).OrderBy(e => e.Sequence)).ToListAsync(token);
+
+    // Only the newest rows leave the database; they are returned oldest first
+    public async Task<IReadOnlyList<AdventureRecord>> RecentHistoryAsync(int playerId, int take,
+        CancellationToken token = default)
+    {
+        var newest = await Records(EventsOf(playerId).OrderByDescending(e => e.Sequence).Take(take)).ToListAsync(token);
+        newest.Reverse();
+        return newest;
+    }
+
+    private IQueryable<AdventureEventEntity> EventsOf(int playerId) =>
+        db.AdventureEvents.AsNoTracking().Where(e => e.PlayerId == playerId);
+
+    // A projection: only the columns the reports need
+    private static IQueryable<AdventureRecord> Records(IQueryable<AdventureEventEntity> events) =>
+        events.Select(e => new AdventureRecord(e.Sequence, e.OccurredAt, e.EventType, e.Location, e.EnemyName,
+                                               e.QuestId, e.CoinsChange, e.DamageReceived, e.BattleResult, e.Description));
 
     private Task<Dictionary<string, int>> ItemIdsAsync(CancellationToken token) =>
         db.Items.AsNoTracking().ToDictionaryAsync(i => i.Name, i => i.Id, token);

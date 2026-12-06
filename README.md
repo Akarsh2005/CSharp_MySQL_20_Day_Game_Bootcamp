@@ -78,7 +78,7 @@ Confirm these with your trainer.
 | Penalty with under 5 coins | Coins stop at 0 |
 | Bonus number | The normal gain or loss applies, then the bonus pouch |
 | Unique locations in Stage 1 | Forest and Cave only, matching the spec's example session |
-| 50 coins in Stage 2 | A milestone. The game is won by defeating the Temple Guardian |
+| 50 coins from Stage 2 on | Shows "STAGE 1 COMPLETE" and the game continues. It is won by defeating the Temple Guardian |
 | Starting coins in Stage 2 | 10, as in Week 1 (the Week 2 example shows 15) |
 | Player attack | 10, plus 15 for the Warrior Sword or 10 for the Ranger Bow. Any class may use either |
 | Armor | Basic blocks 3, Advanced blocks 6. Poison ignores armor and the Warrior ability |

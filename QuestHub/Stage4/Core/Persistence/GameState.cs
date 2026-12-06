@@ -54,6 +54,7 @@ public interface IGameStore
     Task<int> SaveAsync(GameSnapshot game, CancellationToken token = default);
 
     Task<IReadOnlyList<AdventureRecord>> HistoryAsync(int playerId, CancellationToken token = default);
+    Task<IReadOnlyList<AdventureRecord>> RecentHistoryAsync(int playerId, int take, CancellationToken token = default);
 }
 
 public class DuplicatePlayerException(string name) : Exception($"A player called '{name}' already exists.");

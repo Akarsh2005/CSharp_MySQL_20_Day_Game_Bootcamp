@@ -41,13 +41,16 @@ public class SessionAndShieldTests
     [Fact]
     public void ClaimMode_PaysOnlyWhenTheQuestIsClaimed_AndOnlyOnce()
     {
+        // Arrange
         GameSession game = NewSession(autoClaim: false);
         game.NewRiddle();
         game.AnswerRiddle(81);
         Assert.Equal(10m, game.Player.Coins);
 
+        // Act
         game.CompleteQuest(QuestJournal.FindClue);
 
+        // Assert
         Assert.Equal(20m, game.Player.Coins);
         Assert.Throws<GameRuleException>(() => game.CompleteQuest(QuestJournal.FindClue));
     }
@@ -55,18 +58,23 @@ public class SessionAndShieldTests
     [Fact]
     public void ClaimingBeforeTheConditionIsMet_IsRejected()
     {
+        // Arrange
         GameSession game = NewSession(autoClaim: false);
 
+        // Act and Assert
         Assert.Throws<GameRuleException>(() => game.CompleteQuest(QuestJournal.FindClue));
     }
 
     [Fact]
     public void ADefeatedAdventurer_CannotAct()
     {
+        // Arrange
         GameSession game = NewSession();
         game.Player.TakeDamage(100);
+        // Act
         game.AfterAction(Location.Forest);
 
+        // Assert
         Assert.Equal(GameStatus.Defeated, game.Status);
         Assert.Throws<GameRuleException>(() => game.BeginExploration(Location.Forest));
     }
@@ -75,11 +83,14 @@ public class SessionAndShieldTests
     [Fact]
     public void Shield_IsBoughtThroughTheShop_For12Coins()
     {
+        // Arrange
         GameSession game = NewSession();
         game.Player.EarnCoins(10);
 
+        // Act
         bool bought = game.Buy(ItemCatalogue.TreasureShield, 1, Normal, out decimal total);
 
+        // Assert
         Assert.True(bought);
         Assert.Equal(12m, total);
         Assert.Equal(8m, game.Player.Coins);
@@ -89,12 +100,15 @@ public class SessionAndShieldTests
     [Fact]
     public void Shield_StopsExactlyOneAttack_AndIsConsumed()
     {
+        // Arrange
         var player = new Player("Arya", CharacterType.Ranger);
         player.Inventory.Add(ItemCatalogue.TreasureShield);
 
+        // Act
         int first = player.ReceiveAttack(physical: 20, poison: 5);
         int second = player.ReceiveAttack(physical: 20, poison: 0);
 
+        // Assert
         Assert.Equal(0, first);
         Assert.Equal(20, second);
         Assert.False(player.Inventory.Owns(ItemCatalogue.TreasureShield));
@@ -103,11 +117,14 @@ public class SessionAndShieldTests
     [Fact]
     public void Shield_IsHonouredByTheCombatService()
     {
+        // Arrange
         var player = new Player("Arya", CharacterType.Ranger);
         player.Inventory.Add(ItemCatalogue.TreasureShield);
 
+        // Act
         var (damage, text) = new CombatService(new FixedRandom(50)).EnemyAttack(new Tiger(), player);
 
+        // Assert
         Assert.Equal(0, damage);
         Assert.Contains("Treasure Shield", text);
         Assert.Equal(100, player.Health);

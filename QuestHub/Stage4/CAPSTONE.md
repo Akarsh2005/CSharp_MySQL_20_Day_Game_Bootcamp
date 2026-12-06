@@ -60,16 +60,17 @@ The Treasure Shield is already implemented as a worked example. Follow it: `Item
 `CombatService.EnemyAttack`, migration `AddTreasureShield`, `SessionAndShieldTests.cs`.
 
 ## Git workflow to show
-Run from the repository root. Commit Week 4 on a branch and merge it:
+Run from the repository root. Do new work on a branch, then merge it:
 ```
-git switch -c feature/week4
+git switch -c feature/spec-review
 git status                      # check that .env is NOT listed
-git add .gitignore QuestHub/Stage4 Week4 tools
-git commit -m "Add Week 4: MySQL persistence, REST API and integration tests"
+git add -A
+git commit -m "Close gaps found in the specification review"
 git switch main
-git merge --no-ff feature/week4 -m "Merge Week 4"
+git merge --no-ff feature/spec-review -m "Merge specification review fixes"
+git log --graph --oneline       # shows the branch and the merge
 ```
-For a pull request instead of a local merge: `git push -u origin feature/week4`, then open it on GitHub.
+For a pull request instead of a local merge: `git push -u origin feature/spec-review`, then open it on GitHub.
 
 ## Likely questions
 | Question | Short answer |
